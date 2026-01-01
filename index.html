@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primeros Auxilios - FICDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* PALETA FICDE */
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --rcp-rojo: #e53935; /* Color especial para RCP */
+            
+            /* UI */
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        /* HEADER */
+        header {
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+        
+        .module-tag {
+            background: var(--rcp-rojo);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* PANTALLA SELECCIÓN */
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        /* FEDE ORIGINAL (CON FONDO NARANJA) */
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja); /* Fondo naranja siempre visible aquí */
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+            position: relative;
+        }
+        .fede-avatar-large:hover { transform: scale(1.1); }
+        .fede-avatar-large img { 
+            width: 100%; height: 100%; 
+            object-fit: cover; 
+            border-radius: 50%; 
+            border: 4px solid white; 
+        }
+
+        /* FEDE RCP (SIN FONDO + BAILANDO) */
+        .fede-rcp-style {
+            background: transparent !important; /* Quita fondo naranja */
+            padding: 0 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            overflow: visible !important;
+        }
+        .fede-rcp-style img {
+            border: none !important;
+            border-radius: 0 !important;
+            object-fit: contain !important;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+
+        /* ANIMACIÓN FEDE BAILANDO */
+        @keyframes danceMove {
+            0% { transform: translateY(0) rotate(0deg) scale(1); }
+            25% { transform: translateY(-10px) rotate(-5deg) scale(1.05); }
+            50% { transform: translateY(0) rotate(0deg) scale(1); }
+            75% { transform: translateY(-10px) rotate(5deg) scale(1.05); }
+            100% { transform: translateY(0) rotate(0deg) scale(1); }
+        }
+        .fede-dance {
+            animation: danceMove 0.54s infinite ease-in-out; 
+        }
+
+        /* GRID */
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 25px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-rcp {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            border: 2px solid #ef5350;
+        }
+        @media (max-width: 600px) { .block-rcp { grid-column: span 1; } }
+
+        .block-icon { 
+            font-size: 2.5rem; margin-bottom: 10px; 
+            background: rgba(19, 66, 82, 0.1);
+            width: 60px; height: 60px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.2rem; font-weight: 700; margin-bottom: 5px; }
+        .block-desc { color: var(--texto-secundario); font-size: 0.85rem; line-height: 1.4; }
+
+        /* PANTALLA ACTIVIDAD */
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+        }
+        .tutor-bubble::after {
+            content: ''; position: absolute; top: -10px; left: 50%;
+            border-width: 0 10px 10px; border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* ESTILOS RCP PLAYER */
+        .rcp-player {
+            background: white; border-radius: 15px; padding: 20px;
+            margin-top: 20px; border-left: 5px solid var(--rcp-rojo);
+        }
+        .rcp-options { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .rcp-btn {
+            padding: 10px 20px; border: 2px solid #ddd; border-radius: 20px;
+            background: white; cursor: pointer; font-weight: 600; color: #555;
+            flex: 1; min-width: 120px; transition: all 0.2s;
+        }
+        .rcp-btn.active { background: var(--rcp-rojo); color: white; border-color: var(--rcp-rojo); }
+        
+        .bpm-display {
+            font-size: 3rem; font-weight: 800; color: var(--rcp-rojo); text-align: center;
+            margin: 20px 0; text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+        
+        .song-list { display: grid; gap: 10px; margin-top: 15px; }
+        .song-btn {
+            background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.2s; text-align: left;
+        }
+        .song-btn:hover { background: #ffebee; border-color: #ef5350; }
+        .song-btn.playing { background: var(--rcp-rojo); color: white; border-color: var(--rcp-rojo); }
+        .song-btn.playing strong { color: white; }
+
+        /* GENERALES */
+        .act-badge {
+            background: var(--ficde-naranja); color: white;
+            padding: 5px 15px; border-radius: 4px;
+            font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+        }
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+        .act-instruction { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 30px; }
+        .student-input { width: 100%; height: 100px; padding: 15px; border-radius: 10px; border: 1px solid #ccc; font-family: inherit; margin-bottom: 10px;}
+        .fill-input { border: none; border-bottom: 2px solid var(--ficde-naranja); background: transparent; font-weight: 700; width: 120px; text-align: center;}
+        
+        .btn-action {
+            width: 100%; padding: 15px; margin-top: 20px; border: none; border-radius: 50px;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white; font-weight: 700; cursor: pointer; font-size: 1.1rem;
+        }
+        .btn-back { background: transparent; color: #666; border: 2px solid #ccc; box-shadow: none; }
+        .traffic-row, .checklist-item {
+            background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px;
+            display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+            border: 1px solid #eee;
+        }
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); }
+        .traffic-btn { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ddd; margin-left: 5px; opacity: 0.3;}
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); }
+        .bg-green{background:#4CAF50} .bg-yellow{background:#FFC107} .bg-red{background:#f44336}
+        .check-box { width: 20px; height: 20px; border: 2px solid #ccc; margin-right: 10px; display:flex; align-items:center; justify-content:center;}
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); color: white; border-color: var(--ficde-naranja); }
+        
+        .feedback-area { margin-top: 20px; padding: 20px; border-radius: 10px; display: none; }
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 5px solid var(--verde-exito); }
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 5px solid #ef6c00; }
+
+        #musicToggle { position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background: var(--ficde-naranja); color: white; border: none; cursor: pointer; font-size: 1.5rem; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+
+        @media (max-width: 768px) { .activity-screen { grid-template-columns: 1fr; } .tutor-sidebar { display: flex; align-items: center; gap: 20px; } .fede-avatar-large { width: 80px; height: 80px; } .tutor-bubble::after { display: none; } }
+    </style>
+</head>
+<body>
+
+<!-- AUDIOS -->
+<audio id="bgMusic" loop preload="auto"> <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112762.mp3" type="audio/mpeg"> </audio>
+<audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+<audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+<audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+
+<!-- PLAYER DINÁMICO RCP -->
+<audio id="rcpPlayer" loop preload="auto"></audio> 
+
+<button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+<div class="container">
+    <header>
+        <div class="logo-container">
+            <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+            <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+        </div>
+        <div class="module-tag">Módulo: Primeros Auxilios</div>
+    </header>
+
+    <!-- PANTALLA SELECCIÓN -->
+    <div id="selectionScreen">
+        <div class="welcome-card">
+            <div id="fedeMain" class="fede-avatar-large" onclick="speakFede('¡Hola equipo! Soy Fede. Hoy vamos a salvar vidas. Elige un tema para empezar.')">
+                <!-- FEDE ORIGINAL: GIF ESTÁNDAR (personaje.gif) -->
+                <img src="personaje.gif" alt="Fede" onerror="this.onerror=null; this.src='personaje.png';">
+            </div>
+            <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+            <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+        </div>
+
+        <div class="blocks-grid">
+            <!-- Bloques Estándar -->
+            <div class="block-card" onclick="startModule('sintesis')">
+                <div class="block-icon">🚑</div>
+                <div class="block-title">Síntesis</div>
+                <div class="block-desc">Definiciones, PAS, Urgencia vs Emergencia.</div>
+            </div>
+            <div class="block-card" onclick="startModule('analisis')">
+                <div class="block-icon">⚖️</div>
+                <div class="block-title">Análisis Legal</div>
+                <div class="block-desc">Consentimiento, Abandono y Triaje.</div>
+            </div>
+            <div class="block-card" onclick="startModule('escenarios')">
+                <div class="block-icon">🔥</div>
+                <div class="block-title">Escenarios</div>
+                <div class="block-desc">Quemaduras, Hemorragias y Heimlich.</div>
+            </div>
+            <div class="block-card" onclick="startModule('practica')">
+                <div class="block-icon">🩹</div>
+                <div class="block-title">Práctica</div>
+                <div class="block-desc">Signos Vitales, Vendajes y Posiciones.</div>
+            </div>
+            
+            <!-- BLOQUE RCP MUSICAL -->
+            <div class="block-card block-rcp" onclick="startModule('rcp')">
+                <div class="block-icon" style="background: rgba(229, 57, 53, 0.1); color: var(--rcp-rojo);">❤️🎵</div>
+                <div class="block-title" style="color: var(--rcp-rojo);">RCP con Ritmo</div>
+                <div class="block-desc">Taller práctico con música. Adultos, Niños y Embarazadas.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA ACTIVIDAD -->
+    <div id="activityScreen" class="activity-screen">
+        <div class="tutor-sidebar">
+            <div id="fedeTutor" class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                <img id="fedeImg" src="personaje.gif" alt="Fede" onerror="this.onerror=null; this.src='personaje.png';">
+            </div>
+            <div style="flex:1;">
+                <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                <div class="tutor-bubble" id="tutorMessage"></div>
+            </div>
+        </div>
+
+        <div class="activity-content" id="activityContainer"></div>
+    </div>
+</div>
+
+<script>
+    const bgMusic = document.getElementById('bgMusic');
+    const rcpPlayer = document.getElementById('rcpPlayer');
+    const clickSoundEl = document.getElementById('clickSound');
+    const successSoundEl = document.getElementById('successSound');
+    const hoverSoundEl = document.getElementById('hoverSound');
+    
+    let musicOn = false;
+    let audioUnlocked = false;
+
+    // --- VOZ TIERNA (RATE 0.9) ---
+    let vozNene = null;
+    function cargarVoces() {
+        const vocesDisponibles = window.speechSynthesis.getVoices();
+        vozNene = vocesDisponibles.find(v => v.lang.includes('es') && v.name.includes('Google'));
+        if (!vozNene) vozNene = vocesDisponibles.find(v => v.lang.includes('es'));
+    }
+    window.speechSynthesis.onvoiceschanged = cargarVoces;
+    cargarVoces();
+
+    function speakFede(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.pitch = 1.5; u.rate = 0.9; u.lang = 'es-ES';
+            if (vozNene) u.voice = vozNene;
+            window.speechSynthesis.speak(u);
+        }
+    }
+
+    // --- AUDIO SYSTEM ---
+    function unlockAudio() {
+        if (audioUnlocked) return;
+        [clickSoundEl, successSoundEl, hoverSoundEl].forEach(a => {
+            a.volume = 0; const p = a.play();
+            if(p) p.then(() => { a.pause(); a.currentTime=0; a.volume=1; }).catch(()=>{});
+        });
+        audioUnlocked = true;
+    }
+    document.addEventListener('pointerdown', unlockAudio, { once: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+
+    function toggleMusic() {
+        unlockAudio();
+        if(!musicOn){ 
+            bgMusic.volume = 0.1; bgMusic.play().catch(()=>{}); 
+            document.getElementById('musicToggle').innerText = '🎵'; 
+        } else { 
+            bgMusic.pause(); rcpPlayer.pause();
+            document.getElementById('musicToggle').innerText = '🔇'; 
+        }
+        musicOn = !musicOn;
+    }
+
+    function playSound(type) {
+        if(!audioUnlocked) return;
+        try {
+            if(type==='click'){ clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+            if(type==='success'){ successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+            if(type==='hover'){ hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+        } catch(e){}
+    }
+
+    function wireUiSounds() {
+        document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .rcp-btn, .fede-avatar-large, .song-btn').forEach(el => {
+            if(el.dataset.sound === '1') return;
+            el.dataset.sound = '1';
+            el.addEventListener('mouseenter', () => playSound('hover'));
+            el.addEventListener('click', () => playSound('click'));
+        });
+    }
+    window.addEventListener('load', wireUiSounds);
+
+    // --- DATOS DEL MÓDULO AMPLIADO (10 actividades por bloque) ---
+    const modules = {
+        sintesis: [
+            { type: 'text', badge: 'Concepto', title: '¿Qué son los Primeros Auxilios?', instruction: 'Define en tus palabras qué son los Primeros Auxilios.', validation: (val) => val.includes('inmediata') || val.includes('temporal') || val.includes('primera'), tutor: 'Piensa en: ayuda inmediata, temporal y necesaria.', explanation: 'Son los cuidados inmediatos, adecuados y provisionales prestados a personas accidentadas antes de la atención médica.' },
+            { type: 'blanks', badge: 'PAS', title: 'La Regla de Oro', instruction: 'Completa la secuencia PAS:', blanks: ['Proteger', 'Avisar', 'Socorrer'], tutor: 'Protege la escena, Avisa al SEM, Socorre a la víctima.', explanation: '1. Proteger (seguridad), 2. Avisar (pedir ayuda), 3. Socorrer (atender).' },
+            { type: 'traffic', badge: 'Triaje', title: 'Urgencia vs Emergencia', instruction: 'Clasifica según gravedad:', items: [ {text:'Paro Cardíaco', color:'red'}, {text:'Fiebre 38°C', color:'yellow'}, {text:'Dolor de muela', color:'green'} ], tutor: 'Rojo: muerte inminente. Verde: puede esperar.', explanation: 'Paro = Emergencia (Rojo). Fiebre = Urgencia (Amarillo). Dolor leve = Consulta (Verde).' },
+            { type: 'text', badge: 'Objetivos', title: 'Finalidad de los P.A.', instruction: 'Nombra el objetivo principal de los Primeros Auxilios.', validation: (val) => val.includes('vida') || val.includes('sobrevivir'), tutor: 'Lo más importante es que la persona no muera.', explanation: 'Conservar la vida es el objetivo primordial. Luego evitar complicaciones.' },
+            { type: 'checklist', badge: 'Bioseguridad', title: 'Protección Personal', instruction: '¿Qué elementos usas para protegerte?', items: [ {text:'Guantes de látex', correct:true}, {text:'Lentes de seguridad', correct:true}, {text:'Perfume', correct:false} ], tutor: 'Barreras físicas contra fluidos.', explanation: 'Guantes, gafas y mascarilla son barreras universales.' },
+            { type: 'traffic', badge: 'Seguridad', title: 'Escena Segura', instruction: 'Ves un accidente con cables eléctricos sueltos. ¿Entras?', items: [ {text:'Entrar rápido', color:'red'}, {text:'Esperar bomberos', color:'green'}, {text:'Mover cables con palo', color:'red'} ], tutor: 'Si la escena no es segura, no seas la segunda víctima.', explanation: 'Nunca entres si hay peligro (electricidad, fuego). Llama a especialistas.' },
+            { type: 'blanks', badge: 'Teléfonos', title: 'Números de Emergencia', instruction: 'Completa los números (Argentina/General):', blanks: ['107', '911'], tutor: 'Ambulancia y Emergencias Generales.', explanation: '107 (Ambulancia local), 911 (Emergencia General).' },
+            { type: 'text', badge: 'Botiquín', title: 'Elementos Básicos', instruction: 'Nombra 3 elementos esenciales de un botiquín.', validation: (val) => val.includes('gas') || val.includes('vend') || val.includes('tijer') || val.includes('guant'), tutor: 'Gasas, vendas, antisépticos...', explanation: 'Gasas, vendas, guantes, tijeras, antisépticos (yodopovidona), cinta adhesiva.' },
+            { type: 'checklist', badge: 'Evaluación', title: 'Evaluación Primaria', instruction: '¿Qué revisas primero en la víctima?', items: [ {text:'Conciencia', correct:true}, {text:'Si tiene fracturas', correct:false}, {text:'Respiración', correct:true} ], tutor: 'Primero: ¿me escucha? Segundo: ¿respira?', explanation: 'Evaluación Primaria: Conciencia (AVDI) y Respiración/Circulación (CAB).' },
+            { type: 'traffic', badge: 'Prioridades', title: '¿A quién atiendes primero?', instruction: 'Accidente múltiple:', items: [ {text:'Grita de dolor', color:'yellow'}, {text:'Inconsciente y no respira', color:'red'}, {text:'Camina sangrando', color:'green'} ], tutor: 'El que no hace ruido suele ser el más grave.', explanation: 'Atender primero al que tiene riesgo de vida (Rojo: Paro/Asfixia/Hemorragia masiva).' }
+        ],
+        analisis: [
+            { type: 'text', badge: 'Concepto', title: 'Omisión de Socorro', instruction: '¿Qué significa legalmente "Omisión de Socorro"?', validation: (val) => val.includes('no ayudar') || val.includes('delito') || val.includes('abandon'), tutor: 'Es cuando puedes ayudar y decides no hacerlo.', explanation: 'Es un delito tipificado (Art. 108 CP) que consiste en no prestar auxilio a una persona en peligro cuando se puede hacer sin riesgo personal.' },
+            { type: 'checklist', badge: 'Consentimiento', title: 'Tipos de Consentimiento', instruction: 'Selecciona los tipos válidos:', items: [ {text:'Implícito (Inconsciente)', correct:true}, {text:'Explícito (Verbal)', correct:true}, {text:'Forzado', correct:false} ], tutor: 'Si habla, debe decir sí. Si duerme, se asume sí.', explanation: 'Explícito: víctima consciente acepta. Implícito: víctima inconsciente (la ley asume que quiere ayuda).' },
+            { type: 'traffic', badge: 'Responsabilidad', title: 'Impericia vs Negligencia', instruction: 'Clasifica:', items: [ {text:'Hacer RCP sin saber', color:'red'}, {text:'No lavar herida sucia', color:'yellow'}, {text:'Seguir protocolo', color:'green'} ], tutor: 'Impericia es no saber. Negligencia es descuido.', explanation: 'Hacer algo para lo que no estás capacitado es Impericia. No hacer lo que deberías es Negligencia.' },
+            { type: 'blanks', badge: 'Abandono', title: 'Abandono de Persona', instruction: 'Ocurre cuando dejas a la víctima ___ de que llegue la ayuda.', blanks: ['antes'], tutor: 'No te puedes ir hasta que alguien más capacitado llegue.', explanation: 'Una vez que empiezas a ayudar, no puedes irte hasta que llegue el relevo (médico/paramédico).' },
+            { type: 'text', badge: 'Menores', title: 'Ayuda a Niños', instruction: 'Si un niño está solo y grave, ¿necesitas permiso de los padres?', validation: (val) => val.includes('no') || val.includes('urgencia') || val.includes('impli'), tutor: 'La vida prima sobre el permiso en urgencia.', explanation: 'No. En emergencia con riesgo de vida y sin padres presentes, se aplica el consentimiento implícito.' },
+            { type: 'checklist', badge: 'Límites', title: '¿Qué NO hacer?', instruction: 'Acciones prohibidas para socorristas:', items: [ {text:'Medicar', correct:true}, {text:'Declarar muerte', correct:true}, {text:'Contener hemorragia', correct:false} ], tutor: 'Tú no eres médico.', explanation: 'Un socorrista NO debe medicar, NO debe declarar fallecimientos y NO debe realizar cirugías (suturas).' },
+            { type: 'traffic', badge: 'Privacidad', title: 'Secreto Profesional', instruction: 'Filmas a la víctima y lo subes a TikTok:', items: [ {text:'Correcto', color:'red'}, {text:'Delito', color:'red'}, {text:'Divertido', color:'red'} ], tutor: 'La privacidad es un derecho.', explanation: 'Violar la intimidad de la víctima difundiendo imágenes es ilegal y no ético.' },
+            { type: 'blanks', badge: 'Ley', title: 'Ley del Buen Samaritano', instruction: 'Protege a quien actúa de ___ fe y sin esperar ___ .', blanks: ['buena', 'recompensa'], tutor: 'Ayudar por ayudar.', explanation: 'Protege legalmente a quien auxilia de buena fe, sin negligencia grave y gratuitamente.' },
+            { type: 'text', badge: 'Rechazo', title: 'Víctima rechaza ayuda', instruction: 'Un adulto consciente se niega a ser atendido. ¿Qué haces?', validation: (val) => val.includes('respet') || val.includes('llamar') || val.includes('convenc'), tutor: 'No puedes obligarlo, pero llama a emergencias igual.', explanation: 'Respetar su decisión, intentar convencerlo, llamar al 107 y esperar cerca por si pierde la conciencia.' },
+            { type: 'checklist', badge: 'Evidencia', title: 'Preservación de Pruebas', instruction: 'En caso de crimen/violencia:', items: [ {text:'Tocar todo', correct:false}, {text:'No mover objetos', correct:true}, {text:'Limpiar la sangre', correct:false} ], tutor: 'No alteres la escena del crimen.', explanation: 'En casos policiales, prioriza la vida pero intenta no modificar la escena ni tocar evidencias.' }
+        ],
+        escenarios: [
+            { type: 'traffic', badge: 'Hemorragia', title: 'Control de Sangrado', instruction: 'Herida en brazo sangrando mucho:', items: [ {text:'Torniquete directo', color:'yellow'}, {text:'Compresión directa', color:'green'}, {text:'Echar alcohol', color:'red'} ], tutor: 'Apreta fuerte sobre la herida.', explanation: '1° Opción: Compresión directa con apósito limpio. Torniquete solo si falla lo anterior o es amputación.' },
+            { type: 'text', badge: 'Quemaduras', title: 'Quemadura Térmica', instruction: '¿Qué es lo único que se pone en una quemadura?', validation: (val) => val.includes('agua'), tutor: 'Ni crema, ni pasta, ni hielo.', explanation: 'Solo agua corriente fría durante 15-20 minutos.' },
+            { type: 'checklist', badge: 'Heimlich', title: 'Signo Universal', instruction: '¿Cómo sabes que alguien se asfixia?', items: [ {text:'Manos al cuello', correct:true}, {text:'Tos fuerte', correct:false}, {text:'No emite sonido', correct:true} ], tutor: 'Si tose, anímalo a toser. Si no suena, actúa.', explanation: 'Obstrucción total: Manos al cuello, no habla, no tose, color azulado (cianosis).' },
+            { type: 'blanks', badge: 'Convulsión', title: 'Ataque Convulsivo', instruction: 'No sujetar, solo ___ la cabeza y alejar ___ .', blanks: ['proteger', 'objetos'], tutor: 'Deja que pase, cuida que no se golpee.', explanation: 'No meter nada en la boca. Proteger la cabeza con algo blando y alejar objetos peligrosos.' },
+            { type: 'text', badge: 'Desmayo', title: 'Lipotimia', instruction: 'Alguien se marea y cae pálido. ¿Qué haces con sus piernas?', validation: (val) => val.includes('levant') || val.includes('elev') || val.includes('subir'), tutor: 'Ayuda a que la sangre vuelva al cerebro.', explanation: 'Posición de Trendelenburg: Elevar las piernas unos 45° para favorecer el retorno venoso al cerebro.' },
+            { type: 'traffic', badge: 'Nariz', title: 'Epistaxis (Sangrado nasal)', instruction: 'Posición de la cabeza:', items: [ {text:'Hacia atrás', color:'red'}, {text:'Hacia adelante', color:'green'}, {text:'De lado', color:'yellow'} ], tutor: 'Si va atrás, traga sangre y vomita.', explanation: 'Cabeza hacia adelante y presionar las alas de la nariz por 10 minutos.' },
+            { type: 'checklist', badge: 'ACV', title: 'Escala Cincinnati', instruction: 'Síntomas de ACV:', items: [ {text:'Sonrisa asimétrica', correct:true}, {text:'Dolor de pierna', correct:false}, {text:'Habla arrastrada', correct:true} ], tutor: 'Cara, Brazo, Habla.', explanation: 'F.A.S.T: Face (Cara caída), Arms (Brazo débil), Speech (Habla rara), Time (Tiempo).' },
+            { type: 'text', badge: 'Diabetes', title: 'Hipoglucemia', instruction: 'Diabético consciente que se siente mareado. ¿Qué le das?', validation: (val) => val.includes('azucar') || val.includes('dulce') || val.includes('coca'), tutor: 'Necesita energía rápida.', explanation: 'Dar azúcar, caramelo, gaseosa o jugo azucarado. Si está inconsciente, NADA por boca.' },
+            { type: 'blanks', badge: 'Shock', title: 'Shock Hipovolémico', instruction: 'Piel pálida, fría y sudorosa. Pulso ___ y débil.', blanks: ['rapido'], tutor: 'El corazón intenta compensar la falta de sangre.', explanation: 'Taquicardia (pulso rápido) y piel fría son signos clásicos de shock.' },
+            { type: 'traffic', badge: 'Cabeza', title: 'TEC (Traumatismo)', instruction: 'Golpe fuerte en cabeza con sueño:', items: [ {text:'Dejar dormir', color:'red'}, {text:'Mantener despierto/Controlar', color:'green'}, {text:'Dar aspirina', color:'red'} ], tutor: 'Vigila la conciencia.', explanation: 'Vigilar estado de conciencia y vómitos. No medicar.' }
+        ],
+        practica: [
+            { type: 'checklist', badge: 'Signos', title: 'Puntos de Pulso', instruction: 'Selecciona los puntos principales:', items: [ {text:'Radial (Muñeca)', correct:true}, {text:'Carotídeo (Cuello)', correct:true}, {text:'Frontal (Frente)', correct:false} ], tutor: 'Muñeca y cuello.', explanation: 'Radial para conscientes, Carotídeo para emergencias/inconscientes.' },
+            { type: 'text', badge: 'Normalidad', title: 'Frecuencia Cardíaca', instruction: '¿Cuál es el rango normal de pulsos en un adulto (reposo)?', validation: (val) => val.includes('60') && val.includes('100'), tutor: 'Entre 60 y 100.', explanation: '60 a 100 latidos por minuto (LPM).' },
+            { type: 'traffic', badge: 'Temperatura', title: 'Valores', instruction: '38.5°C es:', items: [ {text:'Normal', color:'green'}, {text:'Febrícula', color:'yellow'}, {text:'Fiebre', color:'red'} ], tutor: 'Más de 38 ya es fiebre.', explanation: 'Hasta 37.5° Normal. 37.5°-38° Febrícula. >38° Fiebre.' },
+            { type: 'blanks', badge: 'PLS', title: 'Posición Lateral', instruction: 'Se usa en víctimas ___ que ___ .', blanks: ['inconscientes', 'respiran'], tutor: 'Para que no se ahoguen con el vómito.', explanation: 'Posición Lateral de Seguridad: Inconsciente + Respira + Sin trauma grave.' },
+            { type: 'checklist', badge: 'Vendaje', title: 'Tipos de Vendaje', instruction: 'Formas de vendar:', items: [ {text:'Circular', correct:true}, {text:'Espiral', correct:true}, {text:'Cuadrado', correct:false} ], tutor: 'Circular, espiral, en ocho...', explanation: 'Circular, Espiral, En Ocho (articulaciones), Capelina (cabeza).' },
+            { type: 'text', badge: 'Traslado', title: 'Camilla Improvisada', instruction: '¿Con qué puedes hacer una camilla si no tienes una?', validation: (val) => val.includes('manta') || val.includes('campera') || val.includes('tabl'), tutor: 'Ropa, palos, mantas...', explanation: 'Mantas enrolladas, camperas con las mangas hacia adentro y palos, o una tabla rígida.' },
+            { type: 'traffic', badge: 'Heridas', title: 'Limpieza', instruction: 'Para lavar una herida sucia:', items: [ {text:'Agua y jabón', color:'green'}, {text:'Agua oxigenada sola', color:'yellow'}, {text:'Alcohol directo', color:'red'} ], tutor: 'Lo más simple es lo mejor. Alcohol arde y daña tejido.', explanation: 'Agua potable y jabón neutro/blanco es lo mejor para limpiar inicialmente.' },
+            { type: 'blanks', badge: 'Fractura', title: 'Inmovilización', instruction: 'Inmovilizar la articulación ___ y la ___ de la fractura.', blanks: ['proximal', 'distal'], tutor: 'La de arriba y la de abajo.', explanation: 'Debes bloquear la articulación anterior y posterior a la fractura.' },
+            { type: 'checklist', badge: 'Amputación', title: 'Manejo de Parte', instruction: '¿Qué haces con el dedo amputado?', items: [ {text:'Poner en hielo directo', correct:false}, {text:'Bolsa limpia + Bolsa con hielo', correct:true}, {text:'Tirar', correct:false} ], tutor: 'Frío sí, congelado no.', explanation: 'Envolver en gasa estéril, meter en bolsa seca, y esa bolsa dentro de otra con agua y hielo.' },
+            { type: 'text', badge: 'Prevención', title: 'Lavado de Manos', instruction: '¿Cuánto tiempo mínimo debe durar un buen lavado de manos?', validation: (val) => val.includes('20') || val.includes('30') || val.includes('40') || val.includes('60'), tutor: 'Canta el feliz cumpleaños dos veces.', explanation: 'Entre 20 y 40 segundos con técnica correcta.' }
+        ],
+        rcp: [] // Se maneja especial
+    };
+
+    // --- LÓGICA ESPECIAL MÓDULO RCP ---
+    function renderRCPBlock() {
+        const container = document.getElementById('activityContainer');
+        const tutor = document.getElementById('tutorMessage');
+        const fedeTutorDiv = document.getElementById('fedeTutor');
+        const fedeImg = document.getElementById('fedeImg');
+        
+        tutor.innerText = '¡Hora de moverse! Sigue el ritmo para una RCP de alta calidad. Selecciona una canción.';
+        speakFede('Activa el ritmo. Mantén los brazos rectos y comprime fuerte.');
+
+        // CAMBIO DE FEDE: USAMOS EL OTRO GIF "fede.gif" Y QUITAMOS FONDO
+        fedeImg.src = 'fede.gif'; 
+        fedeTutorDiv.classList.add('fede-rcp-style'); // Quita el fondo naranja
+        fedeTutorDiv.classList.add('fede-dance');    // Activa baile
+        
+        // ** CAMBIO DE TAMAÑO PARA RCP (Aumentado a 200px) **
+        fedeTutorDiv.style.width = '200px';
+        fedeTutorDiv.style.height = '200px';
+
+        bgMusic.pause();
+
+        container.innerHTML = `
+            <span class="act-badge" style="background:var(--rcp-rojo);">TALLER PRÁCTICO</span>
+            <h2 class="act-title">RCP de Alta Calidad (Guías 2025)</h2>
+            <p class="act-instruction">Secuencia C-A-B: 1. Compresiones, 2. Vía Aérea, 3. Ventilación.</p>
+
+            <div class="rcp-player">
+                <h3 style="color:var(--rcp-rojo); margin-bottom:15px;">1. Selecciona Paciente:</h3>
+                <div class="rcp-options">
+                    <button class="rcp-btn active" onclick="setRcpMode('adulto', this)">Adulto 👨</button>
+                    <button class="rcp-btn" onclick="setRcpMode('nino', this)">Niño (1-8) 👦</button>
+                    <button class="rcp-btn" onclick="setRcpMode('bebe', this)">Bebé (<1) 👶</button>
+                    <button class="rcp-btn" onclick="setRcpMode('emb', this)">Embarazada 🤰</button>
+                </div>
+
+                <div id="rcpInfo" style="background:#fff5f5; padding:15px; border-radius:10px; border:1px solid #ffcdd2; margin-bottom:20px;">
+                    <ul style="margin-left:20px; color:#444; line-height:1.6;">
+                        <li><strong>Manos:</strong> 2 manos entrelazadas en el centro del tórax.</li>
+                        <li><strong>Profundidad:</strong> Al menos 5 cm.</li>
+                        <li><strong>Relación:</strong> 30 compresiones : 2 ventilaciones.</li>
+                    </ul>
+                </div>
+
+                <h3 style="color:var(--rcp-rojo);">2. Elige tu Ritmo:</h3>
+                <div id="bpmDisplay" class="bpm-display">--- BPM</div>
+                
+                <div class="song-list">
+                    <div class="song-btn" onclick="playSong('Stayin.mp3', '104 BPM', this)">
+                        <span>Stayin' Alive - Bee Gees</span> <strong>104 BPM</strong>
+                    </div>
+                    <div class="song-btn" onclick="playSong('macarena.mp3', '103 BPM', this)">
+                        <span>La Macarena - Los del Río</span> <strong>103 BPM</strong>
+                    </div>
+                    <div class="song-btn" onclick="playSong('shakira.mp3', '100 BPM', this)">
+                        <span>Hips Don't Lie - Shakira</span> <strong>100 BPM</strong>
+                    </div>
+                    <div class="song-btn" onclick="playSong('queen.mp3', '110 BPM', this)">
+                        <span>Another One Bites the Dust - Queen</span> <strong>110 BPM</strong>
+                    </div>
+                    <div class="song-btn" onclick="playSong('metronomo.mp3', '110 BPM', this)">
+                        <span>⏱️ Metrónomo 110</span> <strong>110 BPM</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn-action btn-back" onclick="stopRcp()">Volver al Menú</button>
+        `;
+        wireUiSounds();
+    }
+
+    function setRcpMode(mode, btn) {
+        document.querySelectorAll('.rcp-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        playSound('click');
+        const info = document.getElementById('rcpInfo');
+        if(mode === 'adulto') {
+            info.innerHTML = `<ul style="margin-left:20px;"><li><strong>Manos:</strong> 2 manos entrelazadas.</li><li><strong>Profundidad:</strong> 5-6 cm.</li><li><strong>Relación:</strong> 30:2.</li></ul>`;
+            speakFede('En adultos, usa todo tu peso.');
+        } else if(mode === 'nino') {
+            info.innerHTML = `<ul style="margin-left:20px;"><li><strong>Manos:</strong> 1 o 2 manos.</li><li><strong>Profundidad:</strong> 5 cm.</li><li><strong>Relación:</strong> 30:2 (1 resc) o 15:2 (2 resc).</li></ul>`;
+            speakFede('En niños, cuidado con la fuerza.');
+        } else if(mode === 'bebe') {
+            info.innerHTML = `<ul style="margin-left:20px;"><li><strong>Manos:</strong> 2 dedos o 2 pulgares.</li><li><strong>Profundidad:</strong> 4 cm.</li><li><strong>Relación:</strong> 30:2.</li></ul>`;
+            speakFede('En bebés, usa solo dos dedos.');
+        } else if(mode === 'emb') {
+            info.innerHTML = `<ul style="margin-left:20px;"><li><strong>CLAVE:</strong> Desplazar útero a la IZQUIERDA.</li><li><strong>Manos:</strong> Centro tórax.</li><li><strong>Prioridad:</strong> Oxigenación.</li></ul>`;
+            speakFede('Desplaza la panza a la izquierda.');
+        }
+    }
+
+    function playSong(file, bpm, btn) {
+        playSound('click');
+        document.querySelectorAll('.song-btn').forEach(b => b.classList.remove('playing'));
+        btn.classList.add('playing');
+        document.getElementById('bpmDisplay').innerText = bpm;
+        rcpPlayer.src = file;
+        rcpPlayer.volume = 1;
+        rcpPlayer.play().catch(e => console.log("Error audio:", e));
+        document.getElementById('fedeTutor').style.animationDuration = '0.55s';
+    }
+
+    function stopRcp() {
+        rcpPlayer.pause();
+        const fedeTutorDiv = document.getElementById('fedeTutor');
+        const fedeImg = document.getElementById('fedeImg');
+        
+        // RESTAURAR FEDE ORIGINAL (GIF ESTÁNDAR)
+        fedeTutorDiv.classList.remove('fede-rcp-style');
+        fedeTutorDiv.classList.remove('fede-dance');
+        fedeImg.src = 'personaje.gif'; 
+        
+        // RESTAURAR TAMAÑO NORMAL
+        fedeTutorDiv.style.width = '100px';
+        fedeTutorDiv.style.height = '100px';
+        
+        if(!document.getElementById('musicToggle').innerText.includes('🔇')) bgMusic.play();
+        location.reload();
+    }
+
+    // --- CONTROLADOR GENERAL ---
+    let currentModule = ''; let currentIndex = 0; let attemptCount = 0;
+
+    function startModule(id) {
+        playSound('click'); 
+        currentModule = id; currentIndex = 0; attemptCount = 0;
+        document.getElementById('selectionScreen').style.display = 'none';
+        document.getElementById('activityScreen').classList.add('active');
+
+        if(id === 'rcp') { renderRCPBlock(); }
+        else { loadActivity(); }
+    }
+
+    function loadActivity() {
+        if (currentIndex >= modules[currentModule].length) {
+            alert('¡Excelente! Módulo completado.');
+            location.reload();
+            return;
+        }
+
+        const data = modules[currentModule][currentIndex];
+        const container = document.getElementById('activityContainer');
+        
+        document.getElementById('tutorMessage').innerText = data.tutor;
+        speakFede(data.tutor);
+
+        // Asegurarse de que en bloques normales Fede es el original y de tamaño normal
+        const fedeImg = document.getElementById('fedeImg');
+        if(!fedeImg.src.includes('personaje.gif')) {
+            fedeImg.src = 'personaje.gif';
+            const fedeTutorDiv = document.getElementById('fedeTutor');
+            fedeTutorDiv.classList.remove('fede-rcp-style', 'fede-dance');
+            fedeTutorDiv.style.width = '100px';
+            fedeTutorDiv.style.height = '100px';
+        }
+
+        let html = `<span class="act-badge">${data.badge}</span>
+                    <h2 class="act-title">${data.title}</h2>
+                    <p class="act-instruction">${data.instruction}</p>`;
+
+        if(data.type === 'text') {
+            html += `<textarea id="txtInput" class="student-input" placeholder="Tu respuesta..."></textarea>`;
+        } else if(data.type === 'blanks') {
+            data.blanks.forEach((b, i) => {
+                html += `<div style="margin:10px 0;">${i+1}. <input type="text" class="fill-input" data-ans="${b}"></div>`;
+            });
+        } else if(data.type === 'traffic') {
+            data.items.forEach((item, i) => {
+                html += `<div class="traffic-row" id="row-${i}">
+                            <span>${item.text}</span>
+                            <div style="display:flex; gap:5px;">
+                                <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                            </div>
+                         </div>`;
+            });
+        } else if(data.type === 'checklist') {
+            data.items.forEach((item, i) => {
+                html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                            <div class="check-box"></div><span>${item.text}</span>
+                         </div>`;
+            });
+        }
+
+        html += `<div id="feedback" class="feedback-area"></div>
+                 <button id="btnCheck" class="btn-action" onclick="validate()">Verificar</button>
+                 <button class="btn-action btn-back" onclick="location.reload()">Salir</button>`;
+        
+        container.innerHTML = html;
+        wireUiSounds();
+    }
+
+    let trafficAns = {};
+    function selTraffic(idx, color) { 
+        trafficAns[idx] = color; 
+        const row = document.getElementById(`row-${idx}`); 
+        row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active')); 
+        row.querySelector(`.bg-${color}`).classList.add('active'); 
+        playSound('click'); 
+    }
+    
+    function toggleCheck(el) { 
+        el.classList.toggle('selected'); 
+        el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : ''; 
+        if(el.classList.contains('selected')) {
+            el.style.borderColor = 'var(--ficde-naranja)';
+            el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+            el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+            el.querySelector('.check-box').style.color = 'white';
+        } else {
+            el.style.borderColor = '#eee';
+            el.querySelector('.check-box').style.background = 'transparent';
+            el.querySelector('.check-box').style.borderColor = '#ccc';
+        }
+        playSound('click');
+    }
+
+    function validate() {
+        const data = modules[currentModule][currentIndex];
+        const feedback = document.getElementById('feedback');
+        let isCorrect = false;
+
+        if(data.type === 'text') {
+            const val = document.getElementById('txtInput').value.toLowerCase();
+            isCorrect = data.validation(val);
+        } else if(data.type === 'blanks') {
+            const inputs = document.querySelectorAll('.fill-input');
+            let hits = 0;
+            inputs.forEach(inp => { 
+                if(inp.value.length > 2 && inp.dataset.ans.toLowerCase().includes(inp.value.toLowerCase())) hits++; 
+            });
+            isCorrect = (hits === data.blanks.length);
+        } else if(data.type === 'traffic') {
+            let hits = 0;
+            data.items.forEach((item, i) => { if(trafficAns[i] === item.color) hits++; });
+            isCorrect = (hits === data.items.length);
+        } else if(data.type === 'checklist') {
+            let correct = true;
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                const sel = item.classList.contains('selected');
+                const should = item.dataset.correct === 'true';
+                if(sel !== should) correct = false;
+            });
+            isCorrect = correct;
+        }
+
+        feedback.style.display = 'block';
+        if(isCorrect) {
+            playSound('success'); 
+            feedback.className = 'feedback-area feedback-success';
+            feedback.innerHTML = `<strong>¡Correcto!</strong><br>${data.explanation}`;
+            speakFede('¡Muy bien! ' + data.explanation);
+            document.getElementById('btnCheck').innerText = 'Siguiente →';
+            document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+        } else {
+            attemptCount++;
+            if(attemptCount < 2) {
+                feedback.className = 'feedback-area feedback-retry';
+                feedback.innerHTML = `<strong>Intento 1/2:</strong> ${data.tutor}`;
+                speakFede('Casi. Intenta de nuevo.');
+            } else {
+                feedback.className = 'feedback-area feedback-fail';
+                feedback.innerHTML = `<strong>Respuesta:</strong><br>${data.explanation}`;
+                speakFede('No pasa nada. La respuesta es: ' + data.explanation);
+                document.getElementById('btnCheck').innerText = 'Continuar →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            }
+        }
+    }
+
+    function replayTutorMessage() { 
+        speakFede(document.getElementById('tutorMessage').innerText); 
+    }
+</script>
+
+</body>
+</html>
